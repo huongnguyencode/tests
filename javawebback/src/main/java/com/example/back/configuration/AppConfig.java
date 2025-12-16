@@ -3,16 +3,28 @@ package com.example.back.configuration;
 import io.github.cdimascio.dotenv.Dotenv;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Configuration;
+
 @Configuration
 public class AppConfig {
+
     @PostConstruct
     public void loadEnv() {
-        Dotenv dotenv = Dotenv.load();
-        System.setProperty("GOOGLE_CLIENT_ID", dotenv.get("GOOGLE_CLIENT_ID"));
-        System.setProperty("GOOGLE_CLIENT_SECRET", dotenv.get("GOOGLE_CLIENT_SECRET"));
-        System.setProperty("OPENAI_API_KEY", dotenv.get("OPENAI_API_KEY"));
-        System.setProperty("QDRANT_URL", dotenv.get("QDRANT_URL"));
-        System.setProperty("QDRANT_API_KEY", dotenv.get("QDRANT_API_KEY"));
+
+        Dotenv dotenv = Dotenv.configure()
+                .ignoreIfMissing()   // ⭐ QUAN TRỌNG NHẤT
+                .load();
+
+        setIfPresent("GOOGLE_CLIENT_ID", dotenv);
+        setIfPresent("GOOGLE_CLIENT_SECRET", dotenv);
+        setIfPresent("OPENAI_API_KEY", dotenv);
+        setIfPresent("QDRANT_URL", dotenv);
+        setIfPresent("QDRANT_API_KEY", dotenv);
     }
 
+    private void setIfPresent(String key, Dotenv dotenv) {
+        String value = dotenv.get(key);
+        if (value != null && !value.isEmpty()) {
+            System.setProperty(key, value);
+        }
+    }
 }
